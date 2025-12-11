@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>VascularPhysio | Rutherford Interactive</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'vasc-slate': '#0f172a',
+                        'vasc-blue': '#005a9c',
+                        'vasc-red': '#dc2626',
+                        'vasc-ven': '#2563eb',
+                        'vasc-lymph': '#166534',
+                        'paper': '#f8fafc',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 20px rgba(220, 38, 38, 0.5)',
+                        'card': '0 10px 30px -5px rgba(0, 0, 0, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Math Styling */
+        .math-display {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 0.5em;
+            vertical-align: middle;
+        }
+        .numerator {
+            border-bottom: 1px solid #0f172a;
+            padding-bottom: 2px;
+            display: block;
+            text-align: center;
+            width: 100%;
+        }
+        .denominator {
+            padding-top: 2px;
+            display: block;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Simulator Ranges */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #0f172a;
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            border: 2px solid white;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased">
+
+    <!-- NAV -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 h-16 flex items-center transition-all">
+        <div class="max-w-7xl w-full mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-vasc-blue text-white w-8 h-8 rounded flex items-center justify-center"><i class="fa-solid fa-heart-pulse"></i></div>
+                <h1 class="font-serif font-bold text-vasc-slate text-lg">RUTHERFORD<span class="text-vasc-blue">LAB</span></h1>
+            </div>
+            <div class="hidden md:flex gap-6 text-sm font-semibold text-slate-600">
+                <a href="#lab" class="text-vasc-red hover:text-red-800 transition"><i class="fa-solid fa-flask mr-1"></i> Simulador</a>
+                <a href="#arterial" class="hover:text-vasc-blue transition">Arterial</a>
+                <a href="#venous" class="hover:text-vasc-blue transition">Venosa</a>
+                <a href="#lymph" class="hover:text-vasc-blue transition">Linfática</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="pt-32 pb-16 px-4 bg-gradient-to-b from-slate-50 to-white">
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-vasc-blue text-xs font-bold uppercase tracking-widest mb-6">
+                <i class="fa-solid fa-book-medical"></i> Basado en Rutherford 10th Ed.
+            </div>
+            <h1 class="text-4xl md:text-6xl font-serif font-bold text-vasc-slate mb-6 leading-tight">
+                Fisiología Vascular Avanzada
+            </h1>
+            <p class="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+                Plataforma interactiva para la comprensión de la tensión parietal (Laplace), el flujo laminar (Poiseuille) y la microcirculación (Starling revisado).
+            </p>
+            <div class="mt-8 flex justify-center gap-4">
+                <a href="#lab" class="px-8 py-3 bg-vasc-slate text-white rounded-lg font-bold shadow-lg hover:bg-slate-800 transition transform hover:-translate-y-1">
+                    <i class="fa-solid fa-calculator mr-2"></i> Ir al Laboratorio
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- SECTION: BIO-ENGINEERING LAB (SIMULADORES) -->
+    <section id="lab" class="py-20 bg-vasc-slate text-white relative overflow-hidden">
+        <!-- Background Decos -->
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+            <div class="absolute top-10 left-10 text-9xl"><i class="fa-solid fa-wave-square"></i></div>
+            <div class="absolute bottom-10 right-10 text-9xl"><i class="fa-solid fa-dna"></i></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 relative z-10">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-serif font-bold text-white">Laboratorio de Bioingeniería Vascular</h2>
+                <p class="text-slate-400 mt-2">Interactúa con las variables físicas para comprender la patología.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                
+                <!-- SIMULADOR 1: LAPLACE (ANEURISMAS) -->
+                <div class="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-2xl">
+                    <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+                        <h3 class="text-xl font-bold text-vasc-red"><i class="fa-solid fa-circle-exclamation mr-2"></i>Ley de Laplace</h3>
+                        <span class="text-xs bg-red-900 text-red-200 px-2 py-1 rounded font-mono">Aneurismas</span>
+                    </div>
+
+                    <div class="math-display bg-slate-900 text-slate-200 border border-slate-600">
+                        <span>&sigma;<sub>parietal</sub> = </span>
+                        <div class="fraction">
+                            <span class="numerator" style="border-color: #cbd5e1;">P · r</span>
+                            <span class="denominator">h</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6 my-8">
+                        <!-- Control Radio -->
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <label>Diámetro Aórtico (2r)</label>
+                                <span id="laplace-r-val" class="font-mono text-vasc-red">2.0 cm</span>
+                            </div>
+                            <input type="range" id="laplace-r" min="2.0" max="8.0" step="0.1" value="2.0" class="accent-red-500">
+                        </div>
+                        <!-- Control Presión -->
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <label>Presión Sistólica (P)</label>
+                                <span id="laplace-p-val" class="font-mono text-blue-400">120 mmHg</span>
+                            </div>
+                            <input type="range" id="laplace-p" min="80" max="200" step="5" value="120" class="accent-blue-500">
+                        </div>
+                    </div>
+
+                    <!-- VISUALIZACIÓN -->
+                    <div class="bg-slate-900 rounded-xl p-6 flex flex-col items-center justify-center h-64 relative border border-slate-700">
+                        <div id="aorta-visual" class="rounded-full border-4 border-red-500 transition-all duration-300 flex items-center justify-center shadow-[0_0_10px_rgba(220,38,38,0.3)]" style="width: 50px; height: 50px;">
+                            <span class="text-[10px] text-red-500 font-bold opacity-0 md:opacity-100">Luz</span>
+                        </div>
+                        <div class="absolute bottom-4 w-full text-center">
+                            <p class="text-xs text-slate-500 uppercase tracking-widest">Tensión de Pared (&sigma;)</p>
+                            <p id="tension-result" class="text-3xl font-mono font-bold text-white">Normal</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIMULADOR 2: POISEUILLE (ESTENOSIS) -->
+                <div class="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-2xl">
+                    <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+                        <h3 class="text-xl font-bold text-vasc-blue"><i class="fa-solid fa-arrow-right-long mr-2"></i>Ley de Poiseuille</h3>
+                        <span class="text-xs bg-blue-900 text-blue-200 px-2 py-1 rounded font-mono">Estenosis/Flujo</span>
+                    </div>
+
+                    <div class="math-display bg-slate-900 text-slate-200 border border-slate-600">
+                        <span>Q &propto; r<sup>4</sup></span>
+                        <span class="text-sm text-slate-400 ml-4">(El radio domina la resistencia)</span>
+                    </div>
+
+                    <div class="space-y-6 my-8">
+                        <!-- Control Estenosis -->
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <label>Radio de la Luz (r)</label>
+                                <span id="pois-r-val" class="font-mono text-vasc-blue">100% (Normal)</span>
+                            </div>
+                            <input type="range" id="pois-r" min="10" max="100" step="5" value="100">
+                            <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                <span>Crítico (10%)</span>
+                                <span>Normal (100%)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VISUALIZACIÓN -->
+                    <div class="bg-slate-900 rounded-xl p-6 flex flex-col justify-center h-64 border border-slate-700 relative">
+                        <!-- Tubería -->
+                        <div class="w-full bg-slate-700 h-16 rounded-lg relative overflow-hidden flex items-center justify-center mb-6">
+                            <div id="lumen-visual" class="bg-gradient-to-r from-blue-600 to-blue-400 h-full w-full transition-all duration-300 flex items-center justify-center">
+                                <i class="fa-solid fa-angles-right text-white opacity-50 animate-pulse"></i>
+                            </div>
+                            <!-- Paredes de la arteria -->
+                            <div class="absolute top-0 left-0 w-full h-2 bg-red-900/50"></div>
+                            <div class="absolute bottom-0 left-0 w-full h-2 bg-red-900/50"></div>
+                        </div>
+
+                        <div class="text-center">
+                            <p class="text-xs text-slate-500 uppercase tracking-widest">Flujo Sanguíneo Resultante (Q)</p>
+                            <div class="flex items-baseline justify-center gap-2">
+                                <p id="flow-result" class="text-4xl font-mono font-bold text-white">100</p>
+                                <span class="text-sm text-slate-400">%</span>
+                            </div>
+                            <p id="flow-comment" class="text-xs text-red-400 mt-2 h-4"></p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- CAP 8: ARTERIAL -->
+    <section id="arterial" class="py-20 max-w-7xl mx-auto px-4 border-b border-slate-100">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="text-vasc-red font-mono font-bold text-2xl">08</span>
+            <div>
+                <h2 class="text-3xl font-serif font-bold text-slate-900">Hemodinámica Arterial</h2>
+                <p class="text-sm text-slate-500">Rutherford Cap. 8</p>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-12">
+            <div class="lg:col-span-2 space-y-8">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Estrés: Cizallamiento vs. Tensión</h3>
+                    <p class="text-slate-700 leading-relaxed text-justify">
+                        Es fundamental distinguir las fuerzas físicas. El <strong>Estrés de Cizallamiento (&tau;)</strong> es tangencial (10-100 dinas/cm²) y es censado por el endotelio para liberar óxido nítrico. El <strong>Estrés Circunferencial (&sigma;)</strong> es perpendicular y masivo (~1,000,000 dinas/cm²), siendo responsable de la fatiga de la pared y la ruptura aneurismática.
+                    </p>
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mt-4">
+                        <p class="text-sm text-yellow-800 font-bold">Dato Crítico:</p>
+                        <p class="text-sm text-slate-700">
+                            La presión (tensión de pared) es aproximadamente <strong>30,000 veces mayor</strong> que el cizallamiento. Por eso el control de la hipertensión es vital para evitar la ruptura mecánica.
+                        </p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Rigidez y Velocidad de Onda de Pulso (PWV)</h3>
+                    <p class="text-slate-700 mb-4">
+                        La rigidez arterial (E) aumenta con la edad al reemplazarse la elastina por colágeno. Esto se mide clínicamente con la PWV, descrita por la <strong>Ecuación de Moens-Korteweg</strong>:
+                    </p>
+                    <div class="math-display">
+                        <span>PWV = </span>
+                        <div class="inline-flex items-center ml-2">
+                            <span class="text-2xl mr-1">&radic;</span>
+                            <span style="border-top: 1px solid black; padding-top:2px;">
+                                <div class="fraction" style="margin:0;">
+                                    <span class="numerator">E · h</span>
+                                    <span class="denominator">2 · r · &rho;</span>
+                                </div>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Pedagógica -->
+            <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 h-fit">
+                <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-1 rounded uppercase">Concepto Clave</span>
+                <h4 class="font-bold text-slate-800 mt-2 mb-2">El Efecto Windkessel</h4>
+                <p class="text-sm text-slate-600 mb-4">
+                    La aorta actúa como un "segundo corazón" elástico. Durante la sístole se infla almacenando energía potencial, y en diástole se retrae suavemente para empujar la sangre.
+                </p>
+                <hr class="border-slate-200 my-4">
+                <h4 class="font-bold text-slate-800 mb-2">Implicación Clínica</h4>
+                <p class="text-sm text-slate-600">
+                    Cuando la aorta envejece y se vuelve rígida (↑ PWV), pierde este efecto amortiguador. Resultado: La presión golpea los riñones y el cerebro como un martillo (daño de órgano blanco).
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CAP 9: VENOSA -->
+    <section id="venous" class="py-20 max-w-7xl mx-auto px-4 border-b border-slate-100 bg-slate-50/50">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="text-vasc-ven font-mono font-bold text-2xl">09</span>
+            <div>
+                <h2 class="text-3xl font-serif font-bold text-slate-900">Fisiopatología Venosa</h2>
+                <p class="text-sm text-slate-500">Rutherford Cap. 9</p>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-12">
+            <div class="bg-white p-8 rounded-2xl shadow-card">
+                <h3 class="text-xl font-bold text-vasc-ven mb-4">Teoría del Manguito de Fibrina</h3>
+                <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                    (Hipótesis de Browse & Burnand). La hipertensión venosa ambulatoria distiende los poros capilares, permitiendo la fuga de fibrinógeno.
+                </p>
+                <ul class="space-y-3 text-sm">
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-arrow-down text-vasc-ven mt-1"></i>
+                        <span>El fibrinógeno polimeriza formando un "manguito" pericapilar.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-ban text-vasc-ven mt-1"></i>
+                        <span>Este manguito bloquea la difusión de Oxígeno ($O_2$).</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-skull text-vasc-ven mt-1"></i>
+                        <span>Resultado: Hipoxia tisular y úlcera venosa.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">Datos Hemodinámicos Clave</h3>
+                    <div class="grid grid-cols-2 gap-4 mt-4">
+                        <div class="bg-white border border-slate-200 p-4 rounded-lg text-center">
+                            <p class="text-xs text-slate-500 uppercase">Capacitancia</p>
+                            <p class="text-2xl font-bold text-slate-800">60-80%</p>
+                            <p class="text-[10px] text-slate-400">Del volumen sanguíneo total</p>
+                        </div>
+                        <div class="bg-white border border-slate-200 p-4 rounded-lg text-center">
+                            <p class="text-xs text-slate-500 uppercase">P. Tobillo</p>
+                            <p class="text-2xl font-bold text-slate-800">100 <span class="text-sm">mmHg</span></p>
+                            <p class="text-[10px] text-slate-400">En bipedestación estática</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-600 italic border-l-4 border-vasc-ven pl-4">
+                    "Las válvulas venosas fraccionan la columna hidrostática. Sin ellas, la presión en el pie sería insoportable para los tejidos."
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CAP 10: LINFÁTICA -->
+    <section id="lymph" class="py-20 max-w-7xl mx-auto px-4">
+        <div class="flex items-center gap-3 mb-8">
+            <span class="text-vasc-lymph font-mono font-bold text-2xl">10</span>
+            <div>
+                <h2 class="text-3xl font-serif font-bold text-slate-900">Linfopatofisiología</h2>
+                <p class="text-sm text-slate-500">Rutherford Cap. 10</p>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
+                <h3 class="text-xl font-bold text-slate-800 mb-4">Principio de Starling Revisado</h3>
+                <p class="text-slate-700 mb-4 text-justify text-sm">
+                    Contrario a la enseñanza clásica, Rutherford (citando a Levick & Michel) establece que en estado estacionario <strong>no existe reabsorción venosa significativa</strong>. Todo el filtrado capilar neto es drenado por los linfáticos.
+                </p>
+                <div class="math-display bg-green-50 border-l-4 border-green-600">
+                    <span>J<sub>v</sub> = L<sub>p</sub>S [ (P<sub>c</sub> - P<sub>i</sub>) - &sigma;(&pi;<sub>p</sub> - &pi;<sub>g</sub>) ]</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-2">
+                    <strong class="text-vasc-lymph">&pi;<sub>g</sub></strong>: Presión oncótica del <strong>Glucocálix</strong> (subendotelial), factor crítico olvidado en modelos antiguos.
+                </p>
+            </div>
+
+            <div class="bg-slate-50 p-6 rounded-2xl border border-dashed border-slate-300">
+                <h4 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-dna mr-2 text-vasc-lymph"></i>Genética Molecular</h4>
+                <ul class="space-y-3 text-sm text-slate-600">
+                    <li><strong>Linfangión:</strong> Unidad contráctil con "marcapasos" intrínseco.</li>
+                    <li><strong>VEGFR-3:</strong> Mutado en Enf. de Milroy.</li>
+                    <li><strong>FOXC2:</strong> Mutado en Sme. Linfedema-Distiquiasis.</li>
+                    <li><strong>LYVE-1:</strong> Marcador específico de endotelio linfático.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-vasc-slate text-slate-400 py-10 text-center text-sm">
+        <p class="font-serif font-bold text-white mb-2">VascularPhysio Pro</p>
+        <p>Referencias: Rutherford's Vascular Surgery, 10th Edition (Caps 8, 9, 10).</p>
+    </footer>
+
+    <!-- SCRIPT LÓGICA SIMULADORES -->
+    <script>
+        // --- SIMULADOR 1: LAPLACE (ANEURISMA) ---
+        const rInput = document.getElementById('laplace-r');
+        const pInput = document.getElementById('laplace-p');
+        const rVal = document.getElementById('laplace-r-val');
+        const pVal = document.getElementById('laplace-p-val');
+        const tensionResult = document.getElementById('tension-result');
+        const aortaVisual = document.getElementById('aorta-visual');
+
+        function updateLaplace() {
+            // Valores: Radio en cm, Presión en mmHg
+            // Fórmula simplificada Rutherford: Tensión proporcional a P*r
+            // Para visualización, normalizamos valores
+            const r = parseFloat(rInput.value); // Diámetro input es realidad 2r, pero usaremos el slider como diametro para UX
+            const p = parseInt(pInput.value);
+
+            rVal.innerText = r.toFixed(1) + " cm";
+            pVal.innerText = p + " mmHg";
+
+            // Cálculo relativo de tensión (arbitrario para demo)
+            // Base: Diam 2cm, P 120 => Tension index ~ 240
+            const tensionIndex = (r * p); 
+            
+            // Interpretación
+            let status = "";
+            let colorClass = "";
+            let visualColor = "";
+            let shadowSize = 0;
+
+            if (tensionIndex < 400) {
+                status = "Estable";
+                colorClass = "text-green-400";
+                visualColor = "rgb(34, 197, 94)"; // green-500
+                shadowSize = 10;
+            } else if (tensionIndex < 800) {
+                status = "Riesgo Alto";
+                colorClass = "text-orange-400";
+                visualColor = "rgb(249, 115, 22)"; // orange-500
+                shadowSize = 30;
+            } else {
+                status = "RUPTURA INMINENTE";
+                colorClass = "text-red-500 animate-pulse";
+                visualColor = "rgb(239, 68, 68)"; // red-500
+                shadowSize = 60;
+            }
+
+            tensionResult.innerText = status;
+            tensionResult.className = "text-3xl font-mono font-bold " + colorClass;
+
+            // Visual Update
+            // Scale: 2cm -> scale 1, 8cm -> scale 4
+            const scale = 1 + ((r - 2) * 0.3);
+            aortaVisual.style.transform = `scale(${scale})`;
+            aortaVisual.style.borderColor = visualColor;
+            aortaVisual.style.boxShadow = `0 0 ${shadowSize}px ${visualColor}`;
+            
+            // Pared más fina visualmente al crecer
+            const borderWidth = Math.max(1, 6 - (r * 0.6));
+            aortaVisual.style.borderWidth = borderWidth + "px";
+        }
+
+        rInput.addEventListener('input', updateLaplace);
+        pInput.addEventListener('input', updateLaplace);
+
+        // --- SIMULADOR 2: POISEUILLE (ESTENOSIS) ---
+        const poisInput = document.getElementById('pois-r');
+        const poisVal = document.getElementById('pois-r-val');
+        const flowDisplay = document.getElementById('flow-result');
+        const lumenVisual = document.getElementById('lumen-visual');
+        const flowComment = document.getElementById('flow-comment');
+
+        function updatePoiseuille() {
+            const rPercent = parseInt(poisInput.value); // 10 to 100%
+            const r = rPercent / 100; // 0.1 to 1.0
+
+            poisVal.innerText = rPercent + "%";
+
+            // Poiseuille: Q prop r^4
+            // Si r=1 (100%), Flow=100%
+            // Si r=0.5 (50%), Flow = 0.5^4 = 0.0625 = 6.25%
+            
+            const flow = Math.pow(r, 4) * 100;
+            
+            // Formato visual
+            let displayFlow = flow < 1 ? flow.toFixed(2) : flow.toFixed(0);
+            flowDisplay.innerText = displayFlow;
+
+            // Visual Tubería
+            // height representa el radio de la luz
+            lumenVisual.style.height = rPercent + "%";
+            
+            // Color y comentarios
+            if (flow < 10) {
+                lumenVisual.className = "bg-red-600 h-full w-full flex items-center justify-center transition-all duration-100";
+                flowComment.innerText = "Isquemia Crítica (Reposo)";
+            } else if (flow < 50) {
+                lumenVisual.className = "bg-orange-500 h-full w-full flex items-center justify-center transition-all duration-100";
+                flowComment.innerText = "Claudicación Intermitente";
+            } else {
+                lumenVisual.className = "bg-gradient-to-r from-blue-600 to-blue-400 h-full w-full flex items-center justify-center transition-all duration-100";
+                flowComment.innerText = "Flujo Normal";
+            }
+        }
+
+        poisInput.addEventListener('input', updatePoiseuille);
+
+        // Iniciar
+        updateLaplace();
+        updatePoiseuille();
+    </script>
+</body>
+</html>
